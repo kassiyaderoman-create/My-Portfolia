@@ -1,0 +1,35 @@
+name: LIMA OS GitHub Auto Sync
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview without writing to Firebase
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: lima-os-github-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository_owner == 'kassiyaderoman-create'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements-sync.txt
+      - name: Run synchronization
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FIREBASE_SYNC_CREDENTIALS: ${{ secrets.FIREBASE_SYNC_CREDENTIALS }}
+          GITHUB_SYNC_MODE: ${{ vars.GITHUB_SYNC_MODE || 'approval' }}
+          SYNC_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+        run: python scripts/github_auto_sync.py

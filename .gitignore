@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Private sync credentials and Python cache
+__pycache__/
+*.pyc
+*service-account*.json
+*serviceAccount*.json
+*firebase-credentials*.json

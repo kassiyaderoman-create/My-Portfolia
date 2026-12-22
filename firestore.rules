@@ -1,0 +1,491 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Security Primitives ----
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(id) {
+      return id is string && id.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptUrl(data, field, maxLen) {
+      return !(field in data) || data[field] == null || data[field] == '' || (
+        data[field] is string && data[field].size() <= maxLen &&
+        data[field].matches('^https?://.*')
+      );
+    }
+
+    function isOptBoundedList(data, field, maxSize) {
+      return !(field in data) || (
+        data[field] is list && data[field].size() <= maxSize
+      );
+    }
+
+    // Explicitly bootstrapped owner email (requires verified Google email token)
+    function isBootstrapOwner() {
+      return isVerified() && request.auth.token.email == 'limalili098765@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapOwner() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() <= 200
+        && data.role in ['admin', 'owner']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'status', 'visibility', 'featured', 'order', 'source', 'deleted', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'title', 'category', 'status', 'visibility', 'featured', 'order',
+          'year', 'summary', 'notes', 'tags', 'liveUrl', 'repoUrl', 'coverUrl',
+          'screenshots', 'versionHistory', 'downloads',
+          'githubRepoId', 'githubLanguage', 'githubStars',
+          'source', 'deleted', 'deletedAt', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.category is string && data.category.size() <= 80
+        && data.status in ['Active', 'In Development', 'Completed', 'In Review', 'Archived', 'Unknown']
+        && data.visibility in ['published', 'draft', 'private']
+        && data.featured is bool
+        && data.order is number
+        && data.source in ['curated', 'github', 'manual', 'draft']
+        && data.deleted is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptString(data, 'year', 20)
+        && isOptString(data, 'summary', 2000)
+        && isOptString(data, 'notes', 6000)
+        && isOptString(data, 'githubLanguage', 60)
+        && (!( 'githubRepoId' in data) || data.githubRepoId == null || data.githubRepoId is number)
+        && (!( 'githubStars' in data) || data.githubStars == null || data.githubStars is number)
+        && (!( 'deletedAt' in data) || data.deletedAt == null || data.deletedAt is timestamp)
+        && isOptUrl(data, 'liveUrl', 500)
+        && isOptUrl(data, 'repoUrl', 500)
+        && isOptUrl(data, 'coverUrl', 1000)
+        && isOptBoundedList(data, 'tags', 20)
+        && isOptBoundedList(data, 'screenshots', 12)
+        && isOptBoundedList(data, 'versionHistory', 25)
+        && isOptBoundedList(data, 'downloads', 10);
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'order', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.order is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDesktopConfig(data) {
+      return data.keys().hasAll(['defaultWallpaper', 'defaultTheme', 'defaultLanguage', 'showBootOnStartup', 'soundEnabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'defaultWallpaper', 'defaultWallpaperUrl', 'defaultTheme', 'defaultLanguage',
+          'showBootOnStartup', 'soundEnabled', 'visibleApps', 'pinnedStartApps',
+          'shortcutNames', 'iconPositions', 'digitalWorld', 'updatedBy', 'updatedAt'
+        ])
+        && data.defaultWallpaper is string && data.defaultWallpaper.size() <= 40
+        && isOptUrl(data, 'defaultWallpaperUrl', 1000)
+        && data.defaultTheme in ['sapphire', 'silver', 'olive', 'midnight', 'sakura', 'ocean']
+        && data.defaultLanguage in ['en', 'uz']
+        && data.showBootOnStartup is bool
+        && data.soundEnabled is bool
+        && isOptBoundedList(data, 'visibleApps', 20)
+        && isOptBoundedList(data, 'pinnedStartApps', 12)
+        && (!( 'shortcutNames' in data) || data.shortcutNames is map)
+        && (!( 'iconPositions' in data) || data.iconPositions is map)
+        && (!( 'digitalWorld' in data) || data.digitalWorld is map)
+        && data.updatedBy is string && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['name', 'githubProfileUrl', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'avatarUrl', 'bio', 'skills', 'technologies',
+          'githubProfileUrl', 'socialLinks', 'resumeUrl', 'updatedBy', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() <= 120
+        && isOptUrl(data, 'avatarUrl', 1000)
+        && isOptString(data, 'bio', 3000)
+        && isOptBoundedList(data, 'skills', 30)
+        && isOptBoundedList(data, 'technologies', 30)
+        && isOptUrl(data, 'githubProfileUrl', 500)
+        && isOptBoundedList(data, 'socialLinks', 12)
+        && isOptUrl(data, 'resumeUrl', 1000)
+        && data.updatedBy is string && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateProfile(data) {
+      return data.keys().hasAll(['updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['contactEmail', 'contactPhone', 'internalNotes', 'updatedBy', 'updatedAt'])
+        && isOptString(data, 'contactEmail', 200)
+        && isOptString(data, 'contactPhone', 60)
+        && isOptString(data, 'internalNotes', 4000)
+        && data.updatedBy is string && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMedia(data) {
+      return data.keys().hasAll(['id', 'name', 'mimeType', 'sizeBytes', 'kind', 'storagePath', 'downloadUrl', 'uploadedBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'mimeType', 'sizeBytes', 'kind', 'storagePath', 'downloadUrl', 'folder', 'uploadedBy', 'createdAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.mimeType is string && data.mimeType.size() <= 120
+        && data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 52428800
+        && data.kind in ['image', 'audio', 'video', 'pdf', 'zip', 'other']
+        && data.storagePath is string && data.storagePath.size() <= 500
+        && isOptUrl(data, 'downloadUrl', 1200)
+        && isOptString(data, 'folder', 100)
+        && data.uploadedBy is string && data.uploadedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDailyAnalytics(data) {
+      return data.keys().hasAll(['dateKey', 'pageViews', 'uniqueVisitors', 'appOpens', 'projectViews', 'websiteClicks', 'githubClicks', 'downloads', 'updatedAt'])
+        && data.keys().hasOnly([
+          'dateKey', 'pageViews', 'uniqueVisitors', 'appOpens', 'projectViews',
+          'websiteClicks', 'githubClicks', 'downloads',
+          'deviceDesktop', 'deviceMobile', 'deviceTablet', 'referrerCounts', 'updatedAt'
+        ])
+        && isValidDateKey(data.dateKey)
+        && data.pageViews is number && data.pageViews >= 0
+        && data.uniqueVisitors is number && data.uniqueVisitors >= 0
+        && data.appOpens is number && data.appOpens >= 0
+        && data.projectViews is number && data.projectViews >= 0
+        && data.websiteClicks is number && data.websiteClicks >= 0
+        && data.githubClicks is number && data.githubClicks >= 0
+        && data.downloads is number && data.downloads >= 0
+        && (!( 'deviceDesktop' in data) || data.deviceDesktop is number && data.deviceDesktop >= 0)
+        && (!( 'deviceMobile' in data) || data.deviceMobile is number && data.deviceMobile >= 0)
+        && (!( 'deviceTablet' in data) || data.deviceTablet is number && data.deviceTablet >= 0)
+        && (!( 'referrerCounts' in data) || data.referrerCounts is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUnitIncrement(field) {
+      return incoming()[field] == existing()[field] || incoming()[field] == existing()[field] + 1;
+    }
+
+    function isValidOptUnitIncrement(field) {
+      return !(field in incoming())
+        || (!(field in existing()) && incoming()[field] <= 1)
+        || (field in existing() && (incoming()[field] == existing()[field] || incoming()[field] == existing()[field] + 1));
+    }
+
+    function isValidProjectAnalytics(data) {
+      return data.keys().hasAll(['projectId', 'views', 'websiteClicks', 'githubClicks', 'downloads', 'updatedAt'])
+        && data.keys().hasOnly(['projectId', 'views', 'websiteClicks', 'githubClicks', 'downloads', 'updatedAt'])
+        && isValidId(data.projectId)
+        && data.views is number && data.views >= 0
+        && data.websiteClicks is number && data.websiteClicks >= 0
+        && data.githubClicks is number && data.githubClicks >= 0
+        && data.downloads is number && data.downloads >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['id', 'action', 'entityType', 'summary', 'actorUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'action', 'entityType', 'entityId', 'summary', 'actorUid', 'actorEmail', 'createdAt'])
+        && isValidId(data.id)
+        && data.action is string && data.action.size() <= 80
+        && data.entityType is string && data.entityType.size() <= 60
+        && isOptString(data, 'entityId', 128)
+        && data.summary is string && data.summary.size() <= 400
+        && data.actorUid is string && data.actorUid == request.auth.uid
+        && isOptString(data, 'actorEmail', 200)
+        && data.createdAt == request.time;
+    }
+
+    function isValidBackupRecord(data) {
+      return data.keys().hasAll(['id', 'name', 'scope', 'projectCount', 'includesMedia', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'scope', 'projectCount', 'includesMedia', 'createdBy', 'createdAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() <= 160
+        && data.scope in ['export', 'import']
+        && data.projectCount is number && data.projectCount >= 0
+        && data.includesMedia is bool
+        && data.createdBy is string && data.createdBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    // ---- Collection Rules ----
+
+    // Connection check doc
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+
+    // Admin registry (explicitly authorized accounts)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminRecord(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminRecord(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(uid) && isBootstrapOwner() && uid != request.auth.uid;
+    }
+
+    // Portfolio projects — drafts & private records are NEVER readable publicly
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        (existing().visibility == 'published' && existing().deleted == false) || isAdmin()
+      );
+      allow list: if (
+        (resource.data.visibility == 'published' && resource.data.deleted == false) || isAdmin()
+      );
+      allow create: if isValidId(projectId) && isAdmin() && isValidProject(incoming())
+        && incoming().id == projectId
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) && isAdmin() && isValidProject(incoming())
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Project categories
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming())
+        && incoming().id == categoryId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Public desktop configuration
+    match /config/desktop {
+      allow get: if true;
+      allow create, update: if isAdmin() && isValidDesktopConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Public About Me profile (no private PII)
+    match /config/profile {
+      allow get: if true;
+      allow create, update: if isAdmin() && isValidPublicProfile(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Private admin-only profile info (PII isolation)
+    match /config_private/profile {
+      allow get: if isAdmin();
+      allow create, update: if isAdmin() && isValidPrivateProfile(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Cloud Storage media metadata catalog
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(mediaId) && isAdmin() && isValidMedia(incoming())
+        && incoming().id == mediaId
+        && incoming().uploadedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(mediaId) && isAdmin() && isValidMedia(incoming())
+        && incoming().id == existing().id
+        && incoming().uploadedBy == existing().uploadedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'folder']);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    // Privacy-conscious aggregate daily analytics (unit +1 increments only for public visitors)
+    match /analytics_daily/{dateKey} {
+      allow get, list: if isAdmin();
+      allow create: if isValidDateKey(dateKey) && isValidDailyAnalytics(incoming())
+        && incoming().dateKey == dateKey
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          incoming().pageViews <= 1
+          && incoming().uniqueVisitors <= 1
+          && incoming().appOpens <= 1
+          && incoming().projectViews <= 1
+          && incoming().websiteClicks <= 1
+          && incoming().githubClicks <= 1
+          && incoming().downloads <= 1
+          && (!('deviceDesktop' in incoming()) || incoming().deviceDesktop <= 1)
+          && (!('deviceMobile' in incoming()) || incoming().deviceMobile <= 1)
+          && (!('deviceTablet' in incoming()) || incoming().deviceTablet <= 1)
+        ));
+      allow update: if isValidDateKey(dateKey) && isValidDailyAnalytics(incoming())
+        && incoming().dateKey == existing().dateKey
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          isValidUnitIncrement('pageViews')
+          && isValidUnitIncrement('uniqueVisitors')
+          && isValidUnitIncrement('appOpens')
+          && isValidUnitIncrement('projectViews')
+          && isValidUnitIncrement('websiteClicks')
+          && isValidUnitIncrement('githubClicks')
+          && isValidUnitIncrement('downloads')
+          && isValidOptUnitIncrement('deviceDesktop')
+          && isValidOptUnitIncrement('deviceMobile')
+          && isValidOptUnitIncrement('deviceTablet')
+        ));
+      allow delete: if isAdmin();
+    }
+
+    // Per-project aggregate analytics
+    match /analytics_projects/{projectId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(projectId) && isValidProjectAnalytics(incoming())
+        && incoming().projectId == projectId
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          incoming().views <= 1
+          && incoming().websiteClicks <= 1
+          && incoming().githubClicks <= 1
+          && incoming().downloads <= 1
+        ));
+      allow update: if isValidId(projectId) && isValidProjectAnalytics(incoming())
+        && incoming().projectId == existing().projectId
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (
+          isValidUnitIncrement('views')
+          && isValidUnitIncrement('websiteClicks')
+          && isValidUnitIncrement('githubClicks')
+          && isValidUnitIncrement('downloads')
+        ));
+      allow delete: if isAdmin();
+    }
+
+    // Append-only administrator activity logs
+    match /activity_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidActivityLog(incoming())
+        && incoming().id == logId;
+      allow update, delete: if false;
+    }
+
+    // Backup history records
+    match /backups/{backupId} {
+      allow get: if isValidId(backupId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(backupId) && isAdmin() && isValidBackupRecord(incoming())
+        && incoming().id == backupId;
+      allow update: if false;
+      allow delete: if isValidId(backupId) && isAdmin();
+    }
+
+    // Notifications (public messages readable publicly; admin alerts strictly admin-only)
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (existing().audience == 'public' || isAdmin());
+      allow list: if resource.data.audience == 'public' || isAdmin();
+      allow create: if isValidId(notificationId) && isAdmin()
+        && incoming().keys().hasAll(['id', 'title', 'message', 'kind', 'audience', 'createdBy', 'createdAt'])
+        && incoming().keys().hasOnly(['id', 'title', 'message', 'kind', 'projectId', 'audience', 'createdBy', 'createdAt'])
+        && incoming().id == notificationId
+        && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 140
+        && incoming().message is string && incoming().message.size() <= 1000
+        && incoming().kind in ['published', 'update', 'download', 'system', 'admin']
+        && incoming().audience in ['public', 'admin']
+        && isOptString(incoming(), 'projectId', 128)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+
+    // Personal Digital Archive (private items NEVER readable publicly)
+    match /archive_items/{itemId} {
+      allow get: if isValidId(itemId) && (existing().visibility == 'published' || isAdmin());
+      allow list: if resource.data.visibility == 'published' || isAdmin();
+      allow create: if isValidId(itemId) && isAdmin()
+        && incoming().keys().hasAll(['id', 'title', 'category', 'description', 'tags', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'title', 'category', 'description', 'url', 'year', 'fileSize', 'tags', 'visibility', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().id == itemId
+        && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 160
+        && incoming().category in ['project_archive', 'document', 'photography', 'creative_work', 'release', 'resource']
+        && incoming().description is string && incoming().description.size() <= 2000
+        && isOptUrl(incoming(), 'url', 1000)
+        && isOptString(incoming(), 'year', 20)
+        && isOptString(incoming(), 'fileSize', 40)
+        && isOptBoundedList(incoming(), 'tags', 16)
+        && incoming().visibility in ['published', 'private']
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin()
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().visibility in ['published', 'private']
+        && isOptUrl(incoming(), 'url', 1000)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // GitHub synchronization history (admin-only)
+    match /github_sync_logs/{syncId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(syncId) && isAdmin()
+        && incoming().keys().hasAll(['id', 'username', 'fetchedCount', 'importedCount', 'updatedCount', 'skippedCount', 'status', 'message', 'actorUid', 'createdAt'])
+        && incoming().keys().hasOnly(['id', 'username', 'fetchedCount', 'importedCount', 'updatedCount', 'skippedCount', 'status', 'message', 'actorUid', 'createdAt'])
+        && incoming().id == syncId
+        && incoming().status in ['ok', 'rate_limited', 'error']
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

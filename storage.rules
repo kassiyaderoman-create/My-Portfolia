@@ -1,0 +1,40 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'limalili098765@gmail.com' ||
+        firestore.exists(/databases/ai-studio-limaos-9e17e4ca-41d8-4361-9cd2-6c212d727520/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isAllowedContentType() {
+      return (request.resource.contentType.matches('image/.*') && request.resource.contentType != 'image/svg+xml')
+        || request.resource.contentType.matches('audio/.*')
+        || request.resource.contentType.matches('video/.*')
+        || request.resource.contentType == 'application/pdf'
+        || request.resource.contentType == 'application/zip'
+        || request.resource.contentType == 'application/x-zip-compressed';
+    }
+
+    // Public read only for published asset folders; strictly admin-only writes with size and MIME validation
+    match /lima-media/{folder}/{fileName} {
+      allow read: if folder in ['covers', 'screenshots', 'avatars', 'wallpapers', 'resumes', 'downloads', 'audio', 'video'] || isAdmin();
+      allow create, update: if isAdmin()
+        && folder in ['covers', 'screenshots', 'avatars', 'wallpapers', 'resumes', 'downloads', 'audio', 'video', 'private']
+        && request.resource.size > 0
+        && request.resource.size <= 50 * 1024 * 1024
+        && isAllowedContentType();
+      allow delete: if isAdmin();
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

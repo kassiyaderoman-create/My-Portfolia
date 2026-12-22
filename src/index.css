@@ -1,0 +1,685 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", "Tahoma", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  /* Default Sapphire theme (early-2000s sunlit cerulean + warm ivory chrome) */
+  --lima-window-bg: #ece9d8;
+  --lima-window-surface: #ffffff;
+  --lima-window-subtle: #f5f3ea;
+  --lima-window-border-outer: #003c74;
+  --lima-window-border-inner: #7fa7db;
+  --lima-window-border-inactive: #7a96df;
+  --lima-divider: #d2ccb8;
+  --lima-text: #1c222a;
+  --lima-text-muted: #525d6b;
+  --lima-title-active-a: #0a5ce6;
+  --lima-title-active-b: #0054e3;
+  --lima-title-active-c: #003d99;
+  --lima-title-highlight: rgba(255, 255, 255, 0.35);
+  --lima-title-inactive-a: #7a96df;
+  --lima-title-inactive-b: #6885d0;
+  --lima-title-text-active: #ffffff;
+  --lima-title-text-inactive: #d9e4fb;
+  --lima-taskbar-a: #3168d5;
+  --lima-taskbar-b: #245edb;
+  --lima-taskbar-c: #1941a5;
+  --lima-taskbar-border: #4d86ec;
+  --lima-tray-a: #1290e8;
+  --lima-tray-b: #0d70c7;
+  --lima-tray-border: #0a4e93;
+  --lima-start-a: #53b848;
+  --lima-start-b: #3c9b34;
+  --lima-start-c: #2b7b26;
+  --lima-accent: #1d5bd6;
+  --lima-accent-hover: #1749b0;
+  --lima-accent-soft: #dce8fc;
+  --lima-explorer-pane-a: #7ba2e7;
+  --lima-explorer-pane-b: #6375d6;
+  --lima-explorer-card: #eef3ff;
+  --lima-btn-face-a: #ffffff;
+  --lima-btn-face-b: #e6e2d3;
+  --lima-btn-border: #7f9db9;
+  --lima-close-a: #e86b4f;
+  --lima-close-b: #c73c22;
+  --lima-task-active-a: #1b52c7;
+  --lima-task-active-b: #163d99;
+  --lima-task-idle-a: #3c81f3;
+  --lima-task-idle-b: #2865d6;
+}
+
+[data-lima-theme="silver"] {
+  --lima-window-bg: #e9ecf0;
+  --lima-window-surface: #ffffff;
+  --lima-window-subtle: #f3f5f8;
+  --lima-window-border-outer: #4b5563;
+  --lima-window-border-inner: #cbd2dc;
+  --lima-window-border-inactive: #9ca3af;
+  --lima-divider: #cbd2dc;
+  --lima-text: #1c222a;
+  --lima-text-muted: #525d6b;
+  --lima-title-active-a: #a4adba;
+  --lima-title-active-b: #707987;
+  --lima-title-active-c: #4e5662;
+  --lima-title-highlight: rgba(255, 255, 255, 0.55);
+  --lima-title-inactive-a: #cfd5de;
+  --lima-title-inactive-b: #b3bac5;
+  --lima-title-text-active: #ffffff;
+  --lima-title-text-inactive: #4b5563;
+  --lima-taskbar-a: #98a2b1;
+  --lima-taskbar-b: #6d7787;
+  --lima-taskbar-c: #4f5764;
+  --lima-taskbar-border: #c5cdd8;
+  --lima-tray-a: #606a79;
+  --lima-tray-b: #4b5462;
+  --lima-tray-border: #3c434f;
+  --lima-start-a: #4f986a;
+  --lima-start-b: #387a52;
+  --lima-start-c: #2a5f3f;
+  --lima-accent: #3d5a80;
+  --lima-accent-hover: #2d4463;
+  --lima-accent-soft: #e2e8f0;
+  --lima-explorer-pane-a: #9ea8b8;
+  --lima-explorer-pane-b: #788394;
+  --lima-explorer-card: #f2f4f7;
+  --lima-btn-face-a: #ffffff;
+  --lima-btn-face-b: #e1e5eb;
+  --lima-btn-border: #8c96a4;
+  --lima-close-a: #d96b59;
+  --lima-close-b: #b24130;
+  --lima-task-active-a: #4a5260;
+  --lima-task-active-b: #39404b;
+  --lima-task-idle-a: #7e8898;
+  --lima-task-idle-b: #616a79;
+}
+
+[data-lima-theme="olive"] {
+  --lima-window-bg: #ebe9d8;
+  --lima-window-surface: #ffffff;
+  --lima-window-subtle: #f4f3ea;
+  --lima-window-border-outer: #506139;
+  --lima-window-border-inner: #a4b58b;
+  --lima-window-border-inactive: #b5be9e;
+  --lima-divider: #cdc9b1;
+  --lima-text: #22261c;
+  --lima-text-muted: #555e4a;
+  --lima-title-active-a: #8aa361;
+  --lima-title-active-b: #6d8546;
+  --lima-title-active-c: #526733;
+  --lima-title-highlight: rgba(255, 255, 255, 0.38);
+  --lima-title-inactive-a: #b8c2a4;
+  --lima-title-inactive-b: #a3af8d;
+  --lima-title-text-active: #ffffff;
+  --lima-title-text-inactive: #4b543d;
+  --lima-taskbar-a: #82995d;
+  --lima-taskbar-b: #667b44;
+  --lima-taskbar-c: #4d6031;
+  --lima-taskbar-border: #a8bc87;
+  --lima-tray-a: #5e733e;
+  --lima-tray-b: #495b2f;
+  --lima-tray-border: #384623;
+  --lima-start-a: #d87a3b;
+  --lima-start-b: #bd5d23;
+  --lima-start-c: #964617;
+  --lima-accent: #5f7a38;
+  --lima-accent-hover: #4b612b;
+  --lima-accent-soft: #e6ecd9;
+  --lima-explorer-pane-a: #98ae73;
+  --lima-explorer-pane-b: #748a52;
+  --lima-explorer-card: #f2f5eb;
+  --lima-btn-face-a: #ffffff;
+  --lima-btn-face-b: #e6e3cf;
+  --lima-btn-border: #899672;
+  --lima-close-a: #dc694d;
+  --lima-close-b: #b83d22;
+  --lima-task-active-a: #4f6331;
+  --lima-task-active-b: #3d4d25;
+  --lima-task-idle-a: #7e945a;
+  --lima-task-idle-b: #627543;
+}
+
+[data-lima-theme="midnight"] {
+  --lima-window-bg: #1c2233;
+  --lima-window-surface: #141926;
+  --lima-window-subtle: #232a3e;
+  --lima-window-border-outer: #0b0e18;
+  --lima-window-border-inner: #3c4a70;
+  --lima-window-border-inactive: #2e3750;
+  --lima-divider: #2e3854;
+  --lima-text: #e6ebf5;
+  --lima-text-muted: #9aa7c4;
+  --lima-title-active-a: #3a4f8f;
+  --lima-title-active-b: #243366;
+  --lima-title-active-c: #151e40;
+  --lima-title-highlight: rgba(180, 205, 255, 0.25);
+  --lima-title-inactive-a: #2c354f;
+  --lima-title-inactive-b: #21283c;
+  --lima-title-text-active: #f4f7ff;
+  --lima-title-text-inactive: #94a1be;
+  --lima-taskbar-a: #1e2742;
+  --lima-taskbar-b: #141b30;
+  --lima-taskbar-c: #0c101f;
+  --lima-taskbar-border: #3a4c7a;
+  --lima-tray-a: #1b2847;
+  --lima-tray-b: #111a30;
+  --lima-tray-border: #0a1020;
+  --lima-start-a: #4f6fd6;
+  --lima-start-b: #354fa8;
+  --lima-start-c: #25387c;
+  --lima-accent: #6c8ef5;
+  --lima-accent-hover: #5376e0;
+  --lima-accent-soft: #263254;
+  --lima-explorer-pane-a: #273252;
+  --lima-explorer-pane-b: #1b233b;
+  --lima-explorer-card: #212942;
+  --lima-btn-face-a: #2f3954;
+  --lima-btn-face-b: #22293e;
+  --lima-btn-border: #46547a;
+  --lima-close-a: #d95b6a;
+  --lima-close-b: #a83344;
+  --lima-task-active-a: #3b5399;
+  --lima-task-active-b: #26376b;
+  --lima-task-idle-a: #283559;
+  --lima-task-idle-b: #1b243d;
+}
+
+[data-lima-theme="sakura"] {
+  --lima-window-bg: #f6eef1;
+  --lima-window-surface: #fffafd;
+  --lima-window-subtle: #fcf4f7;
+  --lima-window-border-outer: #7d4057;
+  --lima-window-border-inner: #e0b4c5;
+  --lima-window-border-inactive: #cfa9b8;
+  --lima-divider: #e3cdd6;
+  --lima-text: #2e1e26;
+  --lima-text-muted: #705361;
+  --lima-title-active-a: #df7fa1;
+  --lima-title-active-b: #c75a81;
+  --lima-title-active-c: #9e3e61;
+  --lima-title-highlight: rgba(255, 255, 255, 0.42);
+  --lima-title-inactive-a: #dfb8c7;
+  --lima-title-inactive-b: #cc9fb1;
+  --lima-title-text-active: #ffffff;
+  --lima-title-text-inactive: #5e3b49;
+  --lima-taskbar-a: #d47194;
+  --lima-taskbar-b: #b84f76;
+  --lima-taskbar-c: #8f3758;
+  --lima-taskbar-border: #ebb2c6;
+  --lima-tray-a: #a8486c;
+  --lima-tray-b: #823251;
+  --lima-tray-border: #63233c;
+  --lima-start-a: #60b88f;
+  --lima-start-b: #3e966d;
+  --lima-start-c: #2b7553;
+  --lima-accent: #b84470;
+  --lima-accent-hover: #963259;
+  --lima-accent-soft: #f7e1ea;
+  --lima-explorer-pane-a: #df9cb5;
+  --lima-explorer-pane-b: #bd7390;
+  --lima-explorer-card: #fcf0f5;
+  --lima-btn-face-a: #ffffff;
+  --lima-btn-face-b: #f0dfe6;
+  --lima-btn-border: #c295a7;
+  --lima-close-a: #e0615b;
+  --lima-close-b: #b53a35;
+  --lima-task-active-a: #94395c;
+  --lima-task-active-b: #752946;
+  --lima-task-idle-a: #c9688b;
+  --lima-task-idle-b: #ad4d70;
+}
+
+[data-lima-theme="ocean"] {
+  --lima-window-bg: #e8f1f3;
+  --lima-window-surface: #fbfeff;
+  --lima-window-subtle: #eff6f8;
+  --lima-window-border-outer: #0d4b59;
+  --lima-window-border-inner: #6fb2c2;
+  --lima-window-border-inactive: #8ebbc7;
+  --lima-divider: #bed7de;
+  --lima-text: #102a30;
+  --lima-text-muted: #456870;
+  --lima-title-active-a: #1ca3b8;
+  --lima-title-active-b: #0d7f94;
+  --lima-title-active-c: #075969;
+  --lima-title-highlight: rgba(255, 255, 255, 0.36);
+  --lima-title-inactive-a: #89b9c4;
+  --lima-title-inactive-b: #6ea2af;
+  --lima-title-text-active: #ffffff;
+  --lima-title-text-inactive: #e4f4f7;
+  --lima-taskbar-a: #158fa3;
+  --lima-taskbar-b: #0c7185;
+  --lima-taskbar-c: #074e5e;
+  --lima-taskbar-border: #55bdce;
+  --lima-tray-a: #0a6e82;
+  --lima-tray-b: #064f5e;
+  --lima-tray-border: #043842;
+  --lima-start-a: #34bfa0;
+  --lima-start-b: #1e9c80;
+  --lima-start-c: #137862;
+  --lima-accent: #0b7a8e;
+  --lima-accent-hover: #075e6e;
+  --lima-accent-soft: #d7eef2;
+  --lima-explorer-pane-a: #5bb0c0;
+  --lima-explorer-pane-b: #318799;
+  --lima-explorer-card: #ebf7f9;
+  --lima-btn-face-a: #ffffff;
+  --lima-btn-face-b: #dcebed;
+  --lima-btn-border: #76a6b0;
+  --lima-close-a: #e36a52;
+  --lima-close-b: #b83f28;
+  --lima-task-active-a: #075969;
+  --lima-task-active-b: #04414d;
+  --lima-task-idle-a: #1c95a8;
+  --lima-task-idle-b: #0f7687;
+}
+
+/* Force dark window surfaces when auto/dark color mode is active on light chrome themes */
+[data-lima-color-mode="dark"] {
+  --lima-window-bg: #1e2430;
+  --lima-window-surface: #151a24;
+  --lima-window-subtle: #252c3b;
+  --lima-divider: #353f54;
+  --lima-text: #e6ebf5;
+  --lima-text-muted: #9aa7bd;
+  --lima-btn-face-a: #2f384a;
+  --lima-btn-face-b: #222938;
+  --lima-btn-border: #4a5670;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--lima-text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-lima-reduced-motion="true"] *,
+[data-lima-reduced-motion="true"] *::before,
+[data-lima-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+[data-lima-desktop-root="true"] {
+  font-size: calc(16px * var(--lima-ui-scale, 1));
+}
+
+.lima-window-shell {
+  opacity: var(--lima-win-opacity, 1);
+  backdrop-filter: blur(var(--lima-win-blur, 0px));
+}
+
+.lima-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Tactile early-2000s surfaces */
+.lima-titlebar-active {
+  background: linear-gradient(
+    180deg,
+    var(--lima-title-active-a) 0%,
+    var(--lima-title-active-b) 42%,
+    var(--lima-title-active-c) 100%
+  );
+  box-shadow: inset 0 1px 0 var(--lima-title-highlight);
+}
+
+.lima-titlebar-inactive {
+  background: linear-gradient(
+    180deg,
+    var(--lima-title-inactive-a) 0%,
+    var(--lima-title-inactive-b) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.lima-taskbar {
+  background: linear-gradient(
+    180deg,
+    var(--lima-taskbar-a) 0%,
+    var(--lima-taskbar-b) 22%,
+    var(--lima-taskbar-c) 100%
+  );
+  border-top: 1px solid var(--lima-taskbar-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.lima-start-btn {
+  background: linear-gradient(
+    180deg,
+    var(--lima-start-a) 0%,
+    var(--lima-start-b) 55%,
+    var(--lima-start-c) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    1px 0 3px rgba(0, 0, 0, 0.28);
+}
+
+.lima-start-btn:hover {
+  filter: brightness(1.06);
+}
+
+.lima-start-btn:active,
+.lima-start-btn[data-open="true"] {
+  filter: brightness(0.93);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.32),
+    1px 0 2px rgba(0, 0, 0, 0.22);
+}
+
+.lima-tray {
+  background: linear-gradient(
+    180deg,
+    var(--lima-tray-a) 0%,
+    var(--lima-tray-b) 100%
+  );
+  border-left: 1px solid var(--lima-tray-border);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.lima-task-btn-idle {
+  background: linear-gradient(
+    180deg,
+    var(--lima-task-idle-a) 0%,
+    var(--lima-task-idle-b) 100%
+  );
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.lima-task-btn-active {
+  background: linear-gradient(
+    180deg,
+    var(--lima-task-active-a) 0%,
+    var(--lima-task-active-b) 100%
+  );
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.lima-btn {
+  background: linear-gradient(
+    180deg,
+    var(--lima-btn-face-a) 0%,
+    var(--lima-btn-face-b) 100%
+  );
+  border: 1px solid var(--lima-btn-border);
+  color: var(--lima-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.lima-btn:hover:not(:disabled) {
+  border-color: var(--lima-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(29, 91, 214, 0.18);
+}
+
+.lima-btn:active:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    var(--lima-btn-face-b) 0%,
+    var(--lima-btn-face-a) 100%
+  );
+}
+
+.lima-btn-primary {
+  background: linear-gradient(
+    180deg,
+    var(--lima-title-active-a) 0%,
+    var(--lima-accent) 60%,
+    var(--lima-accent-hover) 100%
+  );
+  border: 1px solid var(--lima-window-border-outer);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.lima-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.lima-title-ctl {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.lima-title-ctl:hover {
+  filter: brightness(1.18);
+}
+
+.lima-title-close {
+  background: linear-gradient(
+    180deg,
+    var(--lima-close-a) 0%,
+    var(--lima-close-b) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.lima-title-close:hover {
+  filter: brightness(1.12);
+}
+
+.lima-explorer-pane {
+  background: linear-gradient(
+    180deg,
+    var(--lima-explorer-pane-a) 0%,
+    var(--lima-explorer-pane-b) 100%
+  );
+}
+
+.lima-icon-label {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    0 0 6px rgba(0, 0, 0, 0.55);
+}
+
+/* Boot progress animation */
+@keyframes lima-boot-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.lima-boot-bar {
+  animation: lima-boot-sweep 1.35s linear infinite;
+}
+
+@keyframes lima-window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.965) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.lima-window-enter {
+  animation: lima-window-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lima-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lima-menu-enter {
+  animation: lima-menu-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lima-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.lima-boot-exit {
+  animation: lima-fade-out 360ms ease forwards;
+}
+
+@keyframes lima-window-min {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.84) translateY(36px);
+  }
+}
+
+.lima-window-minimizing {
+  animation: lima-window-min 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes lima-window-close {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+}
+
+.lima-window-closing {
+  animation: lima-window-close 140ms ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes lima-window-restore {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.lima-window-restoring {
+  animation: lima-window-restore 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lima-crt-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1%, 1%);
+  }
+  50% {
+    transform: translate(1%, -0.5%);
+  }
+  75% {
+    transform: translate(-0.5%, -1%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.lima-crt-grain {
+  animation: lima-crt-drift 0.45s steps(2) infinite;
+}
+
+@keyframes lima-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.lima-assistant-float {
+  animation: lima-float 3.4s ease-in-out infinite;
+}
+
+@keyframes lima-halo-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.lima-assistant-halo {
+  animation: lima-halo-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes lima-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  65% {
+    transform: rotate(8deg);
+  }
+}
+
+.lima-assistant-wave {
+  animation: lima-wave 0.55s ease-in-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lima-boot-bar,
+  .lima-window-enter,
+  .lima-window-minimizing,
+  .lima-window-closing,
+  .lima-window-restoring,
+  .lima-menu-enter,
+  .lima-boot-exit,
+  .lima-crt-grain,
+  .lima-assistant-float,
+  .lima-assistant-halo,
+  .lima-assistant-wave {
+    animation: none !important;
+  }
+}

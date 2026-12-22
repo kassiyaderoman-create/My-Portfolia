@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicitly authorized LIMA OS administrator entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "owner"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project document managed in the Admin CMS and selectively exposed when published.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Active", "In Development", "Completed", "In Review", "Archived", "Unknown"] },
+        "visibility": { "type": "string", "enum": ["published", "draft", "private"] },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "year": { "type": "string", "maxLength": 20 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "notes": { "type": "string", "maxLength": 6000 },
+        "tags": { "type": "array" },
+        "liveUrl": { "type": "string", "maxLength": 500 },
+        "repoUrl": { "type": "string", "maxLength": 500 },
+        "coverUrl": { "type": "string", "maxLength": 1000 },
+        "screenshots": { "type": "array" },
+        "versionHistory": { "type": "array" },
+        "downloads": { "type": "array" },
+        "source": { "type": "string", "enum": ["curated", "github", "manual", "draft"] },
+        "deleted": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "status", "visibility", "featured", "order", "source", "deleted", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Project category definition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "order", "createdAt", "updatedAt"]
+    },
+    "DesktopConfig": {
+      "title": "DesktopConfig",
+      "description": "Default public desktop configuration stored in config/desktop.",
+      "type": "object",
+      "properties": {
+        "defaultWallpaper": { "type": "string", "maxLength": 40 },
+        "defaultWallpaperUrl": { "type": "string", "maxLength": 1000 },
+        "defaultTheme": { "type": "string", "enum": ["sapphire", "silver", "olive", "midnight", "sakura", "ocean"] },
+        "defaultLanguage": { "type": "string", "enum": ["en", "uz"] },
+        "showBootOnStartup": { "type": "boolean" },
+        "soundEnabled": { "type": "boolean" },
+        "visibleApps": { "type": "array" },
+        "pinnedStartApps": { "type": "array" },
+        "shortcutNames": { "type": "object" },
+        "iconPositions": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultWallpaper", "defaultTheme", "defaultLanguage", "showBootOnStartup", "soundEnabled", "updatedBy", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible About Me profile fields (no private PII).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "avatarUrl": { "type": "string", "maxLength": 1000 },
+        "bio": { "type": "string", "maxLength": 3000 },
+        "skills": { "type": "array" },
+        "technologies": { "type": "array" },
+        "githubProfileUrl": { "type": "string", "maxLength": 500 },
+        "socialLinks": { "type": "array" },
+        "resumeUrl": { "type": "string", "maxLength": 1000 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "githubProfileUrl", "updatedBy", "updatedAt"]
+    },
+    "PrivateProfile": {
+      "title": "PrivateProfile",
+      "description": "Admin-only private contact and metadata fields isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "internalNotes": { "type": "string", "maxLength": 4000 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedBy", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Cloud Storage uploaded media metadata record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "kind": { "type": "string", "enum": ["image", "audio", "video", "pdf", "zip", "other"] },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "downloadUrl": { "type": "string", "maxLength": 1200 },
+        "folder": { "type": "string", "maxLength": 100 },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "mimeType", "sizeBytes", "kind", "storagePath", "downloadUrl", "uploadedBy", "createdAt"]
+    },
+    "DailyAnalytics": {
+      "title": "DailyAnalytics",
+      "description": "Aggregated daily privacy-conscious public portfolio counters.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "pageViews": { "type": "number" },
+        "uniqueVisitors": { "type": "number" },
+        "appOpens": { "type": "number" },
+        "projectViews": { "type": "number" },
+        "websiteClicks": { "type": "number" },
+        "githubClicks": { "type": "number" },
+        "downloads": { "type": "number" },
+        "deviceDesktop": { "type": "number" },
+        "deviceMobile": { "type": "number" },
+        "deviceTablet": { "type": "number" },
+        "referrerCounts": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "pageViews", "uniqueVisitors", "appOpens", "projectViews", "websiteClicks", "githubClicks", "downloads", "updatedAt"]
+    },
+    "ProjectAnalytics": {
+      "title": "ProjectAnalytics",
+      "description": "Per-project aggregate click and view counters.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128 },
+        "views": { "type": "number" },
+        "websiteClicks": { "type": "number" },
+        "githubClicks": { "type": "number" },
+        "downloads": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "views", "websiteClicks", "githubClicks", "downloads", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only administrator audit log with server timestamps.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "entityType", "summary", "actorUid", "createdAt"]
+    },
+    "BackupRecord": {
+      "title": "BackupRecord",
+      "description": "Recorded history of JSON database backups.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "scope": { "type": "string", "enum": ["export", "import"] },
+        "projectCount": { "type": "number" },
+        "includesMedia": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "scope", "projectCount", "includesMedia", "createdBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System and portfolio announcements with strict public vs admin audience isolation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "kind": { "type": "string", "enum": ["published", "update", "download", "system", "admin"] },
+        "audience": { "type": "string", "enum": ["public", "admin"] },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "message", "kind", "audience", "createdBy", "createdAt"]
+    },
+    "ArchiveItem": {
+      "title": "ArchiveItem",
+      "description": "Personal digital archive entry displayed in My Computer only when published.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["project_archive", "document", "photography", "creative_work", "release", "resource"] },
+        "description": { "type": "string", "maxLength": 2000 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "year": { "type": "string", "maxLength": 20 },
+        "fileSize": { "type": "string", "maxLength": 40 },
+        "tags": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["published", "private"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "description", "tags", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "GitHubSyncLog": {
+      "title": "GitHubSyncLog",
+      "description": "Immutable admin-only audit log of GitHub synchronization runs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 80 },
+        "fetchedCount": { "type": "number" },
+        "importedCount": { "type": "number" },
+        "updatedCount": { "type": "number" },
+        "skippedCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["ok", "rate_limited", "error"] },
+        "message": { "type": "string", "maxLength": 400 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "username", "fetchedCount", "importedCount", "updatedCount", "skippedCount", "status", "message", "actorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "AdminRecord" }, "description": "Authorized admin accounts" },
+    "/projects/{projectId}": { "schema": { "$ref": "Project" }, "description": "Portfolio projects CMS" },
+    "/categories/{categoryId}": { "schema": { "$ref": "Category" }, "description": "Project categories" },
+    "/config/desktop": { "schema": { "$ref": "DesktopConfig" }, "description": "Default public desktop config" },
+    "/config/profile": { "schema": { "$ref": "PublicProfile" }, "description": "Public About Me profile" },
+    "/config_private/profile": { "schema": { "$ref": "PrivateProfile" }, "description": "Private admin-only profile details" },
+    "/media/{mediaId}": { "schema": { "$ref": "MediaAsset" }, "description": "Uploaded media catalog" },
+    "/analytics_daily/{dateKey}": { "schema": { "$ref": "DailyAnalytics" }, "description": "Daily aggregate analytics" },
+    "/analytics_projects/{projectId}": { "schema": { "$ref": "ProjectAnalytics" }, "description": "Per-project aggregate analytics" },
+    "/activity_logs/{logId}": { "schema": { "$ref": "ActivityLog" }, "description": "Immutable admin audit log" },
+    "/backups/{backupId}": { "schema": { "$ref": "BackupRecord" }, "description": "JSON backup history" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "Notification" }, "description": "Public announcements and admin-only alerts" },
+    "/archive_items/{itemId}": { "schema": { "$ref": "ArchiveItem" }, "description": "Personal digital archive records" },
+    "/github_sync_logs/{syncId}": { "schema": { "$ref": "GitHubSyncLog" }, "description": "GitHub synchronization history" }
+  }
+}
